@@ -1,0 +1,486 @@
+
+/* =========================================
+   KMAX AUDIO PLAYER ENGINE
+   Version: 0.1.0
+========================================= */
+
+"use strict";
+
+const KMAXPlayer = {
+
+    audio: new Audio(),
+
+    queue: [],
+
+    currentIndex: -1,
+
+    state: {
+        playing: false,
+        shuffle: false,
+        repeat: "off",
+        volume: 0.7
+    },
+
+    /* INITIALIZATION */
+
+    init() {
+
+        this.audio.volume = this.state.volume;
+
+        this.bindAudioEvents();
+        this.bindControls();
+
+        console.log("KMAX Audio Engine initialized.");
+
+    },
+
+    /* ADD TRACKS */
+
+    addTrack(track) {
+
+        if (!track || !track.src) {
+            console.error("Invalid track.");
+            return;
+        }
+
+        this.queue.push({
+            id: track.id || crypto.randomUUID(),
+            title: track.title || "Unknown Track",
+            artist: track.artist || "Unknown Artist",
+            src: track.src,
+            artwork: track.artwork || "",
+            duration: track.duration || 0
+        });
+
+        this.emit("queuechange");
+
+    },
+
+    /* LOAD TRACK */
+
+    loadTrack(index) {
+
+        if (index < 0 || index >= this.queue.length) {
+            return;
+        }
+
+        this.currentIndex = index;
+
+        const track = this.queue[index];
+
+        this.audio.src = track.src;
+
+        this.audio.load();
+
+        this.updateTrackInformation(track);
+
+        this.emit("trackchange", track);
+
+    },
+
+    /* PLAY */
+
+    async play(index = null) {
+
+        if (index !== null) {
+            this.loadTrack(index);
+        }
+
+        if (!this.audio.src) {
+
+            if (this.queue.length === 0) {
+                this.notify("Your music queue is empty.");
+                return;
+            }
+
+            this.loadTrack(0);
+
+        }
+
+        try {
+
+            await this.audio.play();
+
+            this.state.playing = true;
+
+            this.updatePlayButton();
+
+            this.emit("play");
+
+        } catch (error) {
+
+            this.state.playing = false;
+
+            this.updatePlayButton();
+
+            console.error("Playback error:", error);
+
+            this.notify("Unable to play this audio.");
+
+        }
+
+    },
+
+    /* PAUSE */
+
+    pause() {
+
+        this.audio.pause();
+
+        this.state.playing = false;
+
+        this.updatePlayButton();
+
+        this.emit("pause");
+
+    },
+
+    /* PLAY / PAUSE TOGGLE */
+
+    toggle() {
+
+        if (this.audio.paused) {
+            this.play();
+        } else {
+            this.pause();
+        }
+
+    },
+
+    /* NEXT TRACK */
+
+    next() {
+
+        if (this.queue.length === 0) return;
+
+        let nextIndex;
+
+        if (this.state.shuffle && this.queue.length > 1) {
+
+            do {
+                nextIndex = Math.floor(
+                    Math.random() * this.queue.length
+                );
+            } while (nextIndex === this.currentIndex);
+
+        } else {
+
+            nextIndex = this.currentIndex + 1;
+
+            if (nextIndex >= this.queue.length) {
+
+                if (this.state.repeat === "all") {
+                    nextIndex = 0;
+                } else {
+                    this.pause();
+                    return;
+                }
+
+            }
+
+        }
+
+        this.play(nextIndex);
+
+    },
+
+    /* PREVIOUS TRACK */
+
+    previous() {
+
+        if (this.audio.currentTime > 3) {
+
+            this.seek(0);
+            return;
+
+        }
+
+        if (this.queue.length === 0) return;
+
+        let previousIndex = this.currentIndex - 1;
+
+        if (previousIndex < 0) {
+
+            if (this.state.repeat === "all") {
+                previousIndex = this.queue.length - 1;
+            } else {
+                previousIndex = 0;
+            }
+
+        }
+
+        this.play(previousIndex);
+
+    },
+
+    /* SEEK */
+
+    seek(seconds) {
+
+        if (!Number.isFinite(this.audio.duration)) return;
+
+        this.audio.currentTime = Math.max(
+            0,
+            Math.min(seconds, this.audio.duration)
+        );
+
+    },
+
+    /* VOLUME */
+
+    setVolume(value) {
+
+        const volume = Number(value);
+
+        if (!Number.isFinite(volume)) return;
+
+        this.state.volume = Math.max(
+            0,
+            Math.min(1, volume)
+        );
+
+        this.audio.volume = this.state.volume;
+
+    },
+
+    /* SHUFFLE */
+
+    toggleShuffle() {
+
+        this.state.shuffle = !this.state.shuffle;
+
+        const button = document.getElementById("shuffle-button");
+
+        if (button) {
+            button.style.color = this.state.shuffle
+                ? "#A78BFA"
+                : "";
+        }
+
+        this.emit("shufflechange");
+
+    },
+
+    /* REPEAT */
+
+    toggleRepeat() {
+
+        const modes = ["off", "all", "one"];
+
+        const index = modes.indexOf(this.state.repeat);
+
+        this.state.repeat = modes[
+            (index + 1) % modes.length
+        ];
+
+        const button = document.getElementById("repeat-button");
+
+        if (button) {
+            button.style.color = this.state.repeat !== "off"
+                ? "#A78BFA"
+                : "";
+        }
+
+        this.emit("repeatchange");
+
+    },
+
+    /* UPDATE TRACK INFORMATION */
+
+    updateTrackInformation(track) {
+
+        const title = document.getElementById("current-track");
+        const artist = document.getElementById("current-artist");
+
+        if (title) title.textContent = track.title;
+
+        if (artist) artist.textContent = track.artist;
+
+    },
+
+    /* PLAY BUTTON */
+
+    updatePlayButton() {
+
+        const button = document.getElementById("play-button");
+
+        if (!button) return;
+
+        button.innerHTML = this.state.playing
+            ? '<i class="fa-solid fa-pause"></i>'
+            : '<i class="fa-solid fa-play"></i>';
+
+    },
+
+    /* PLAYER CONTROLS */
+
+    bindControls() {
+
+        document.getElementById("play-button")
+            ?.addEventListener("click", () => this.toggle());
+
+        document.getElementById("next-button")
+            ?.addEventListener("click", () => this.next());
+
+        document.getElementById("previous-button")
+            ?.addEventListener("click", () => this.previous());
+
+        document.getElementById("shuffle-button")
+            ?.addEventListener("click", () => this.toggleShuffle());
+
+        document.getElementById("repeat-button")
+            ?.addEventListener("click", () => this.toggleRepeat());
+
+        document.getElementById("volume-control")
+            ?.addEventListener("input", event => {
+
+                this.setVolume(
+                    Number(event.target.value) / 100
+                );
+
+            });
+
+        document.getElementById("progress-track")
+            ?.addEventListener("click", event => {
+
+                const rect = event.currentTarget.getBoundingClientRect();
+
+                const percentage =
+                    (event.clientX - rect.left) / rect.width;
+
+                if (Number.isFinite(this.audio.duration)) {
+                    this.seek(percentage * this.audio.duration);
+                }
+
+            });
+
+    },
+
+    /* AUDIO EVENTS */
+
+    bindAudioEvents() {
+
+        this.audio.addEventListener("timeupdate", () => {
+            this.updateProgress();
+        });
+
+        this.audio.addEventListener("loadedmetadata", () => {
+            this.updateDuration();
+        });
+
+        this.audio.addEventListener("play", () => {
+
+            this.state.playing = true;
+            this.updatePlayButton();
+
+        });
+
+        this.audio.addEventListener("pause", () => {
+
+            this.state.playing = false;
+            this.updatePlayButton();
+
+        });
+
+        this.audio.addEventListener("ended", () => {
+
+            if (this.state.repeat === "one") {
+                this.play();
+            } else {
+                this.next();
+            }
+
+        });
+
+        this.audio.addEventListener("error", () => {
+
+            console.error("Audio source could not be loaded.");
+
+            this.notify("Audio source unavailable.");
+
+            this.emit("error");
+
+        });
+
+    },
+
+    /* PROGRESS */
+
+    updateProgress() {
+
+        const current = document.getElementById("current-time");
+        const fill = document.getElementById("progress-fill");
+
+        const duration = this.audio.duration || 0;
+        const currentTime = this.audio.currentTime || 0;
+
+        if (current) {
+            current.textContent = this.formatTime(currentTime);
+        }
+
+        if (fill) {
+
+            const percentage = duration
+                ? (currentTime / duration) * 100
+                : 0;
+
+            fill.style.width = `${percentage}%`;
+
+        }
+
+    },
+
+    updateDuration() {
+
+        const duration = document.getElementById("duration");
+
+        if (duration) {
+            duration.textContent = this.formatTime(
+                this.audio.duration
+            );
+        }
+
+    },
+
+    /* FORMAT TIME */
+
+    formatTime(seconds) {
+
+        if (!Number.isFinite(seconds)) return "0:00";
+
+        const minutes = Math.floor(seconds / 60);
+
+        const remaining = Math.floor(seconds % 60);
+
+        return `${minutes}:${String(remaining).padStart(2, "0")}`;
+
+    },
+
+    /* EVENTS */
+
+    emit(event, detail = null) {
+
+        document.dispatchEvent(
+            new CustomEvent(`kmax:player:${event}`, {
+                detail
+            })
+        );
+
+    },
+
+    /* NOTIFICATIONS */
+
+    notify(message) {
+
+        if (window.KMAX) {
+            window.KMAX.showToast(message);
+        }
+
+    }
+
+};
+
+
+/* GLOBAL ACCESS */
+
+window.KMAXPlayer = KMAXPlayer;
