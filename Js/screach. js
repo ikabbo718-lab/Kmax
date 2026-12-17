@@ -1,0 +1,130 @@
+/* =========================================
+   KMAX - SMART MUSIC SEARCH ENGINE
+========================================= */
+
+const KMAXSearch = {
+
+    tracks: [],
+    initialized: false,
+
+    async init() {
+        try {
+            this.tracks = await KMAXLibrary.getAllTracks();
+            this.bindEvents();
+            this.initialized = true;
+
+            console.log("KMAX Search Engine initialized.");
+
+        } catch (error) {
+            console.error("Search initialization failed:", error);
+        }
+    },
+
+    async refresh() {
+        this.tracks = await KMAXLibrary.getAllTracks();
+    },
+
+    search(query) {
+        const keyword = query.trim().toLowerCase();
+
+        if (!keyword) {
+            return [];
+        }
+
+        return this.tracks.filter(track => {
+            const searchableText = [
+                track.title,
+                track.artist,
+                track.album,
+                track.fileName
+            ].join(" ").toLowerCase();
+
+            return searchableText.includes(keyword);
+        });
+    },
+
+    async handleSearch(query) {
+        await this.refresh();
+
+        const results = this.search(query);
+
+        this.renderResults(results, query);
+    },
+
+    renderResults(results, query) {
+        let container = document.getElementById(
+            "kmax-search-results"
+        );
+
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "kmax-search-results";
+
+            const searchBox = document.getElementById("music-search");
+
+            if (!searchBox) return;
+
+            searchBox.insertAdjacentElement("afterend", container);
+        }
+
+        container.innerHTML = "";
+
+        if (!query.trim()) {
+            return;
+        }
+
+        if (results.length === 0) {
+            container.textContent = "No music found.";
+            return;
+        }
+
+        results.forEach(track => {
+            const row = document.createElement("div");
+            row.className = "kmax-search-result";
+
+            const info = document.createElement("div");
+
+            const title = document.createElement("strong");
+            title.textContent = track.title;
+
+            const artist = document.createElement("small");
+            artist.textContent = track.artist || "Unknown Artist";
+
+            info.append(title, artist);
+
+            const playButton = document.createElement("button");
+            playButton.textContent = "▶ Play";
+
+            playButton.addEventListener("click", async () => {
+                try {
+                    await KMAXLibrary.playTrack(track.id);
+                } catch (error) {
+                    console.error(error);
+                    alert("Unable to play this track.");
+                }
+            });
+
+            row.append(info, playButton);
+            container.appendChild(row);
+        });
+    },
+
+    bindEvents() {
+        const searchInput = document.getElementById("music-search");
+
+        if (!searchInput) {
+            console.warn("Music search input not found.");
+            return;
+        }
+
+        searchInput.addEventListener("input", event => {
+            this.handleSearch(event.target.value);
+        });
+    }
+};
+
+window.KMAXSearch = KMAXSearch;
+
+document.addEventListener("DOMContentLoaded", () => {
+    KMAXSearch.init();
+});
