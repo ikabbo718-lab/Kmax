@@ -1,0 +1,77 @@
+"""
+KMAX Backend
+Built with Python and FastAPI
+"""
+
+from datetime import datetime, timezone
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+
+app = FastAPI(
+    title="KMAX API",
+    description="Backend API for KMAX Music Platform",
+    version="1.0.0"
+)
+
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Restrict to your frontend domain before production
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class Track(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    artist: str = Field(default="Unknown Artist", max_length=150)
+    album: str = Field(default="Unknown Album", max_length=150)
+    duration: int = Field(default=0, ge=0)
+
+
+@app.get("/")
+async def home():
+    return {
+        "app": "KMAX",
+        "message": "Welcome to KMAX API",
+        "version": "1.0.0",
+        "status": "online"
+    }
+
+
+@app.get("/api/health")
+async def health():
+    return {
+        "status": "healthy",
+        "service": "KMAX Backend",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+
+@app.get("/api/info")
+async def app_info():
+    return {
+        "name": "KMAX",
+        "platform": "Music Streaming Platform",
+        "backend": "Python FastAPI",
+        "features": [
+            "Music Library",
+            "Music Search",
+            "Playlists",
+            "Offline Playback",
+            "Online Streaming"
+        ]
+    }
+
+
+@app.post("/api/tracks/validate")
+async def validate_track(track: Track):
+    return {
+        "valid": True,
+        "track": track.model_dump()
+    }
