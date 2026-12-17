@@ -1,0 +1,174 @@
+/* =========================================
+   KMAX - LOCAL MUSIC LIBRARY
+   IndexedDB Storage Engine
+========================================= */
+
+const KMAXLibrary = {
+    dbName: "KMAX_MusicDB",
+    storeName: "tracks",
+    db: null,
+
+    async init() {
+        if (!("indexedDB" in window)) {
+            console.error("IndexedDB is not supported.");
+            return false;
+        }
+
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(this.dbName, 1);
+
+            request.onupgradeneeded = (event) => {
+                const database = event.target.result;
+
+                if (!database.objectStoreNames.contains(this.storeName)) {
+                    const store = database.createObjectStore(
+                        this.storeName,
+                        { keyPath: "id" }
+                    );
+
+                    store.createIndex("title", "title", {
+                        unique: false
+                    });
+
+                    store.createIndex("dateAdded", "dateAdded", {
+                        unique: false
+                    });
+                }
+            };
+
+            request.onsuccess = (event) => {
+                this.db = event.target.result;
+                console.log("KMAX Library initialized.");
+                resolve(true);
+            };
+
+            request.onerror = () => {
+                console.error("Database initialization failed.");
+                reject(request.error);
+            };
+        });
+    },
+
+    async addFiles(fileList) {
+        if (!this.db) {
+            throw new Error("Library is not initialized.");
+        }
+
+        const files = Array.from(fileList);
+
+        const audioFiles = files.filter(file =>
+            file.type.startsWith("audio/")
+        );
+
+        const results = [];
+
+        for (const file of audioFiles) {
+            const track = {
+                id: crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : `${Date.now()}-${Math.random()}`,
+
+                title: file.name.replace(/\.[^/.]+$/, ""),
+                artist: "Unknown Artist",
+                album: "Local Music",
+
+                fileName: file.name,
+                fileType: file.type,
+                fileSize: file.size,
+
+                audioBlob: file,
+                dateAdded: Date.now()
+            };
+
+            await this.saveTrack(track);
+            results.push(track);
+        }
+
+        return results;
+    },
+
+    saveTrack(track) {
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction(
+                this.storeName,
+                "readwrite"
+            );
+
+            const store = transaction.objectStore(this.storeName);
+            const request = store.put(track);
+
+            request.onsuccess = () => resolve(track);
+            request.onerror = () => reject(request.error);
+        });
+    },
+
+    getAllTracks() {
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction(
+                this.storeName,
+                "readonly"
+            );
+
+            const request = transaction
+                .objectStore(this.storeName)
+                .getAll();
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    },
+
+    getTrack(id) {
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction(
+                this.storeName,
+                "readonly"
+            );
+
+            const request = transaction
+                .objectStore(this.storeName)
+                .get(id);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    },
+
+    deleteTrack(id) {
+        return new Promise((resolve, reject) => {
+            const transaction = this.db.transaction(
+                this.storeName,
+                "readwrite"
+            );
+
+            const request = transaction
+                .objectStore(this.storeName)
+                .delete(id);
+
+            request.onsuccess = () => resolve(true);
+            request.onerror = () => reject(request.error);
+        });
+    },
+
+    async playTrack(id) {
+        const track = await this.getTrack(id);
+
+        if (!track || !track.audioBlob) {
+            throw new Error("Audio file not found.");
+        }
+
+        const audioURL = URL.createObjectURL(track.audioBlob);
+
+        KMAXPlayer.addTrack({
+            id: track.id,
+            title: track.title,
+            artist: track.artist,
+            album: track.album,
+            src: audioURL
+        });
+
+        return true;
+    }
+};
+
+window.KMAXLibrary = KMAXLibrary;
