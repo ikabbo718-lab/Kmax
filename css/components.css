@@ -1,0 +1,485 @@
+
+/* =========================================
+   KMAX COMPONENT SYSTEM
+   Version: 0.1.0
+========================================= */
+
+/* COMPONENT VARIABLES */
+
+:root {
+    --glow-purple: 0 0 25px rgba(139,92,246,0.18);
+    --glow-cyan: 0 0 25px rgba(6,214,212,0.15);
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+}
+
+/* BUTTON COMPONENTS */
+
+.kmax-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: var(--transition-normal);
+}
+
+.kmax-button.primary {
+    background: var(--primary);
+    color: white;
+}
+
+.kmax-button.primary:hover {
+    background: var(--primary-light);
+    box-shadow: var(--glow-purple);
+    transform: translateY(-2px);
+}
+
+.kmax-button.secondary {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.kmax-button.secondary:hover {
+    background: var(--surface-hover);
+}
+
+.kmax-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* MUSIC CARDS */
+
+.music-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.music-card {
+    min-width: 0;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: var(--transition-normal);
+    cursor: pointer;
+}
+
+.music-card:hover {
+    background: var(--surface-hover);
+    transform: translateY(-4px);
+    border-color: rgba(139,92,246,0.3);
+}
+
+.music-card-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 10px;
+    margin-bottom: 13px;
+    background: var(--surface-light);
+}
+
+.music-card-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.music-card-play {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: var(--transition-normal);
+}
+
+.music-card:hover .music-card-play {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.music-card h3 {
+    font-size: 12px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.music-card p {
+    font-size: 10px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* TRACK LIST */
+
+.track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 11px;
+    border-radius: 9px;
+    transition: var(--transition-fast);
+}
+
+.track-item:hover {
+    background: var(--surface-hover);
+}
+
+.track-number {
+    width: 20px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.track-artwork {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 7px;
+    background: var(--surface-light);
+}
+
+.track-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.track-meta h4 {
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.track-meta p {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.track-duration {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+/* BADGES */
+
+.kmax-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    font-size: 9px;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+.kmax-badge.online {
+    background: rgba(34,197,94,0.12);
+    color: #4ADE80;
+}
+
+.kmax-badge.offline {
+    background: rgba(249,115,22,0.12);
+    color: #FB923C;
+}
+
+.kmax-badge.premium {
+    background: rgba(139,92,246,0.15);
+    color: var(--primary-light);
+}
+
+/* SEARCH COMPONENT */
+
+.search-results {
+    position: relative;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item:hover {
+    background: var(--surface-hover);
+}
+
+/* DOWNLOAD COMPONENT */
+
+.download-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.download-progress {
+    height: 4px;
+    width: 100%;
+    margin-top: 8px;
+    background: var(--surface-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.download-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--secondary);
+    transition: width 0.3s ease;
+}
+
+/* PLAYLIST COMPONENT */
+
+.playlist-card {
+    padding: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: var(--transition-normal);
+}
+
+.playlist-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--glow-purple);
+}
+
+.playlist-artwork {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 9px;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+/* NOTIFICATIONS */
+
+.kmax-toast {
+    position: fixed;
+    right: 22px;
+    bottom: 110px;
+    z-index: 500;
+
+    max-width: min(350px, calc(100vw - 40px));
+    padding: 14px 18px;
+
+    background: var(--surface-light);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+
+    animation: toast-enter 0.3s ease;
+}
+
+@keyframes toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* LOADING ANIMATION */
+
+.kmax-loader {
+    width: 25px;
+    height: 25px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: kmax-spin 0.8s linear infinite;
+}
+
+@keyframes kmax-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* MUSIC VISUALIZER */
+
+.visualizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 35px;
+}
+
+.visualizer span {
+    width: 4px;
+    height: 8px;
+    background: var(--secondary);
+    border-radius: 5px;
+}
+
+.visualizer.active span {
+    animation: visualizer-wave 0.7s ease-in-out infinite alternate;
+}
+
+.visualizer span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.visualizer span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.visualizer span:nth-child(4) {
+    animation-delay: 0.45s;
+}
+
+@keyframes visualizer-wave {
+    from {
+        height: 6px;
+    }
+
+    to {
+        height: 30px;
+    }
+}
+
+/* MODAL */
+
+.kmax-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+}
+
+.kmax-modal-overlay.active {
+    display: flex;
+}
+
+.kmax-modal {
+    width: min(450px, 100%);
+    padding: 25px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    animation: modal-enter 0.25s ease;
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* EMPTY PLACEHOLDER */
+
+.kmax-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.kmax-empty i {
+    display: block;
+    font-size: 30px;
+    color: var(--primary-light);
+    margin-bottom: 15px;
+}
+
+.kmax-empty h3 {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.kmax-empty p {
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* FOCUS ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* END COMPONENT SYSTEM */
