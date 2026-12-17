@@ -228,44 +228,65 @@ const KMAXImport = {
     },
 
     async renderLibrary() {
-        const container = document.getElementById("local-music-list");
+    const container = document.getElementById("local-music-list");
 
-        if (!container) return;
+    if (!container) return;
 
-        const tracks = await KMAXLibrary.getAllTracks();
+    const tracks = await KMAXLibrary.getAllTracks();
 
-        container.innerHTML = "";
+    container.innerHTML = "";
 
-        if (tracks.length === 0) {
-            container.textContent = "Your local music library is empty.";
-            return;
-        }
+    if (tracks.length === 0) {
+        container.textContent = "Your local music library is empty.";
+        return;
+    }
 
-        tracks.forEach(track => {
-            const item = document.createElement("div");
-            item.className = "local-track";
+    tracks.forEach(track => {
+        const item = document.createElement("div");
+        item.className = "local-track";
 
-            const info = document.createElement("div");
+        const info = document.createElement("div");
 
-            const title = document.createElement("strong");
-            title.textContent = track.title;
+        const title = document.createElement("strong");
+        title.textContent = track.title;
 
-            const details = document.createElement("small");
-            details.textContent = track.fileName;
+        const details = document.createElement("small");
+        details.textContent = track.fileName;
 
-            info.append(title, details);
+        info.append(title, details);
 
-            const removeButton = document.createElement("button");
-            removeButton.textContent = "Remove";
+        const actions = document.createElement("div");
 
-            removeButton.addEventListener("click", async () => {
-                await KMAXLibrary.deleteTrack(track.id);
-                await this.renderLibrary();
-            });
+        const playButton = document.createElement("button");
+        playButton.textContent = "▶ Play";
 
-            item.append(info, removeButton);
-            container.appendChild(item);
+        playButton.addEventListener("click", async () => {
+            try {
+                await KMAXLibrary.playTrack(track.id);
+
+                if (window.KMAX && KMAX.showToast) {
+                    KMAX.showToast("Now playing: " + track.title);
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Unable to play this audio file.");
+            }
         });
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+
+        removeButton.addEventListener("click", async () => {
+            await KMAXLibrary.deleteTrack(track.id);
+            await this.renderLibrary();
+        });
+
+        actions.append(playButton, removeButton);
+        item.append(info, actions);
+
+        container.appendChild(item);
+    });
+});
     }
 };
 
