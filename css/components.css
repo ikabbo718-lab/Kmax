@@ -483,3 +483,35 @@ input:focus-visible {
 }
 
 /* END COMPONENT SYSTEM */
+/* KMAX Smart Search */
+
+#kmax-search-results {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kmax-search-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #1c2330;
+    color: white;
+}
+
+.kmax-search-result small {
+    display: block;
+    margin-top: 5px;
+    color: #aab2c3;
+}
+
+.kmax-search-result button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
