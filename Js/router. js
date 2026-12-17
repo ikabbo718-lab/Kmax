@@ -1,0 +1,102 @@
+
+/* =========================================
+   KMAX ROUTER
+   Version: 0.1.0
+========================================= */
+
+"use strict";
+
+const KMAXRouter = {
+
+    currentRoute: "home",
+
+    routes: [
+        "home",
+        "explore",
+        "search",
+        "library",
+        "playlists",
+        "favorites",
+        "downloads",
+        "settings",
+        "history"
+    ],
+
+    init() {
+
+        window.addEventListener("hashchange", () => {
+            this.handleRoute();
+        });
+
+        this.handleRoute();
+
+        console.log("KMAX Router initialized.");
+
+    },
+
+    handleRoute() {
+
+        let route = window.location.hash
+            .replace("#", "")
+            .trim();
+
+        if (!route) {
+            route = "home";
+        }
+
+        if (!this.routes.includes(route)) {
+            route = "home";
+        }
+
+        this.navigate(route, false);
+
+    },
+
+    navigate(route, updateURL = true) {
+
+        if (!this.routes.includes(route)) {
+            console.warn("Unknown route:", route);
+            return;
+        }
+
+        this.currentRoute = route;
+
+        if (updateURL) {
+            window.location.hash = route;
+        }
+
+        this.updateNavigation();
+
+        document.dispatchEvent(
+            new CustomEvent("kmax:routechange", {
+                detail: {
+                    route: route
+                }
+            })
+        );
+
+        console.log("Current route:", route);
+
+    },
+
+    updateNavigation() {
+
+        document.querySelectorAll(".nav-item").forEach(item => {
+
+            const href = item.getAttribute("href");
+
+            item.classList.toggle(
+                "active",
+                href === `#${this.currentRoute}`
+            );
+
+        });
+
+    }
+
+};
+
+
+/* GLOBAL ACCESS */
+
+window.KMAXRouter = KMAXRouter;
