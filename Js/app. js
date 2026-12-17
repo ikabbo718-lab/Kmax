@@ -25,6 +25,9 @@ const KMAX = {
 
         if (this.state.initialized) return;
 
+if (window.KMAXRouter) KMAXRouter.init();
+if (window.KMAXPlayer) KMAXPlayer.init();
+
         console.log(
             `%c KMAX v${this.version} `,
             "background:#8B5CF6;color:white;padding:8px;font-weight:bold;"
