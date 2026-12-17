@@ -1,0 +1,276 @@
+/* =========================================
+   KMAX - MUSIC IMPORT INTERFACE
+========================================= */
+
+const KMAXImport = {
+
+    async init() {
+        try {
+            await KMAXLibrary.init();
+            this.createInterface();
+            this.bindEvents();
+            await this.renderLibrary();
+
+            console.log("KMAX Import Interface initialized.");
+        } catch (error) {
+            console.error("Import initialization failed:", error);
+        }
+    },
+
+    createInterface() {
+        const topbar = document.querySelector(".topbar");
+
+        if (!topbar) {
+            console.error("Topbar not found.");
+            return;
+        }
+
+        const button = document.createElement("button");
+        button.id = "import-music-button";
+        button.className = "btn btn-primary";
+        button.textContent = "+ Import Music";
+
+        topbar.appendChild(button);
+
+        const modal = document.createElement("div");
+        modal.id = "import-modal";
+        modal.className = "kmax-import-modal";
+
+        modal.innerHTML = `
+            <div class="import-panel">
+
+                <div class="import-header">
+                    <h2>Import Music</h2>
+                    <button id="close-import">×</button>
+                </div>
+
+                <p>
+                    Select audio files from your device
+                    to add them to your KMAX library.
+                </p>
+
+                <label for="music-file-input"
+                       class="import-dropzone">
+                    <span>＋</span>
+                    <strong>Select Audio Files</strong>
+                    <small>MP3, WAV, FLAC, AAC and other audio formats</small>
+                </label>
+
+                <input
+                    type="file"
+                    id="music-file-input"
+                    accept="audio/*"
+                    multiple
+                    hidden
+                >
+
+                <p id="import-status"></p>
+
+                <h3>Your Local Music</h3>
+                <div id="local-music-list"></div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const style = document.createElement("style");
+
+        style.textContent = `
+            .kmax-import-modal {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                background: rgba(0,0,0,.75);
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+            }
+
+            .kmax-import-modal.active {
+                display: flex;
+            }
+
+            .import-panel {
+                width: 100%;
+                max-width: 520px;
+                max-height: 85vh;
+                overflow-y: auto;
+                padding: 24px;
+                border-radius: 16px;
+                background: #151923;
+                color: white;
+                border: 1px solid #303746;
+            }
+
+            .import-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .import-header h2 {
+                margin: 0;
+            }
+
+            #close-import {
+                background: transparent;
+                border: none;
+                color: white;
+                font-size: 28px;
+                cursor: pointer;
+            }
+
+            .import-dropzone {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                padding: 30px 15px;
+                margin: 20px 0;
+                border: 2px dashed #59647b;
+                border-radius: 12px;
+                cursor: pointer;
+                text-align: center;
+            }
+
+            .import-dropzone span {
+                font-size: 35px;
+            }
+
+            .import-dropzone small {
+                color: #aab2c3;
+            }
+
+            .local-track {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                margin-top: 8px;
+                border-radius: 8px;
+                background: #222a38;
+            }
+
+            .local-track small {
+                display: block;
+                color: #aab2c3;
+                margin-top: 4px;
+            }
+
+            .local-track button {
+                border: none;
+                padding: 7px 10px;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+            #import-status {
+                color: #aab2c3;
+                font-size: 14px;
+            }
+        `;
+
+        document.head.appendChild(style);
+    },
+
+    bindEvents() {
+        const modal = document.getElementById("import-modal");
+        const input = document.getElementById("music-file-input");
+
+        document.getElementById("import-music-button")
+            .addEventListener("click", () => {
+                modal.classList.add("active");
+            });
+
+        document.getElementById("close-import")
+            .addEventListener("click", () => {
+                modal.classList.remove("active");
+            });
+
+        input.addEventListener("change", async (event) => {
+            await this.importFiles(event.target.files);
+            input.value = "";
+        });
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                modal.classList.remove("active");
+            }
+        });
+    },
+
+    async importFiles(files) {
+        const status = document.getElementById("import-status");
+
+        if (!files || files.length === 0) return;
+
+        status.textContent = "Importing music...";
+
+        try {
+            const imported = await KMAXLibrary.addFiles(files);
+
+            status.textContent =
+                `${imported.length} audio file(s) imported successfully.`;
+
+            await this.renderLibrary();
+
+            if (window.KMAX && KMAX.showToast) {
+                KMAX.showToast("Music added to your library.");
+            }
+
+        } catch (error) {
+            console.error(error);
+            status.textContent = "Import failed. Please try again.";
+        }
+    },
+
+    async renderLibrary() {
+        const container = document.getElementById("local-music-list");
+
+        if (!container) return;
+
+        const tracks = await KMAXLibrary.getAllTracks();
+
+        container.innerHTML = "";
+
+        if (tracks.length === 0) {
+            container.textContent = "Your local music library is empty.";
+            return;
+        }
+
+        tracks.forEach(track => {
+            const item = document.createElement("div");
+            item.className = "local-track";
+
+            const info = document.createElement("div");
+
+            const title = document.createElement("strong");
+            title.textContent = track.title;
+
+            const details = document.createElement("small");
+            details.textContent = track.fileName;
+
+            info.append(title, details);
+
+            const removeButton = document.createElement("button");
+            removeButton.textContent = "Remove";
+
+            removeButton.addEventListener("click", async () => {
+                await KMAXLibrary.deleteTrack(track.id);
+                await this.renderLibrary();
+            });
+
+            item.append(info, removeButton);
+            container.appendChild(item);
+        });
+    }
+};
+
+window.KMAXImport = KMAXImport;
+
+document.addEventListener("DOMContentLoaded", () => {
+    KMAXImport.init();
+});
