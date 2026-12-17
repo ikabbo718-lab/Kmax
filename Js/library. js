@@ -151,24 +151,39 @@ const KMAXLibrary = {
     },
 
     async playTrack(id) {
-        const track = await this.getTrack(id);
+    const track = await this.getTrack(id);
 
-        if (!track || !track.audioBlob) {
-            throw new Error("Audio file not found.");
-        }
-
-        const audioURL = URL.createObjectURL(track.audioBlob);
-
-        KMAXPlayer.addTrack({
-            id: track.id,
-            title: track.title,
-            artist: track.artist,
-            album: track.album,
-            src: audioURL
-        });
-
-        return true;
+    if (!track || !track.audioBlob) {
+        throw new Error("Audio file not found.");
     }
+
+    // Release previous object URL
+    if (this.activeAudioURL) {
+        URL.revokeObjectURL(this.activeAudioURL);
+    }
+
+    const audioURL = URL.createObjectURL(track.audioBlob);
+    this.activeAudioURL = audioURL;
+
+    // Clear old queue
+    KMAXPlayer.queue = [];
+    KMAXPlayer.currentIndex = -1;
+
+    // Add selected track
+    KMAXPlayer.addTrack({
+        id: track.id,
+        title: track.title,
+        artist: track.artist,
+        album: track.album,
+        src: audioURL
+    });
+
+    // Start playback
+    await KMAXPlayer.play();
+
+    return true;
+  }
 };
 
 window.KMAXLibrary = KMAXLibrary;
+activeAudioURL: null,
