@@ -1,0 +1,136 @@
+
+package com.kmax.music
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import android.media.AudioManager
+
+class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+
+    private val appUrl = "file:///android_asset/index.html"
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this)
+
+        setContentView(webView)
+
+        setupWebView()
+    }
+
+    private fun setupWebView() {
+
+        webView.settings.apply {
+
+            javaScriptEnabled = true
+
+            domStorageEnabled = true
+
+            mediaPlaybackRequiresUserGesture = true
+
+            allowFileAccess = true
+
+            allowContentAccess = true
+
+        }
+
+        webView.webViewClient = WebViewClient()
+
+        webView.webChromeClient = WebChromeClient()
+
+        webView.addJavascriptInterface(
+            MusicBridge(),
+            "KmaxAndroid"
+        )
+
+        webView.loadUrl(appUrl)
+    }
+
+    inner class MusicBridge {
+
+        @JavascriptInterface
+        fun showMessage(message: String) {
+
+            runOnUiThread {
+
+                Toast.makeText(
+                    this@MainActivity,
+                    message,
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            }
+        }
+
+        @JavascriptInterface
+        fun getPlatform(): String {
+            return "Android"
+        }
+
+        @JavascriptInterface
+        fun getAppName(): String {
+            return "KMAX Music"
+        }
+
+        @JavascriptInterface
+        fun setVolume(volume: Int) {
+
+            val audioManager =
+                getSystemService(AUDIO_SERVICE) as AudioManager
+
+            val maxVolume =
+                audioManager.getStreamMaxVolume(
+                    AudioManager.STREAM_MUSIC
+                )
+
+            val targetVolume =
+                (volume.coerceIn(0, 100) * maxVolume) / 100
+
+            audioManager.setStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                targetVolume,
+                0
+            )
+        }
+
+        @JavascriptInterface
+        fun closeApp() {
+
+            runOnUiThread {
+                finish()
+            }
+
+        }
+    }
+
+    override fun onBackPressed() {
+
+        if (webView.canGoBack()) {
+
+            webView.goBack()
+
+        } else {
+
+            super.onBackPressed()
+
+        }
+    }
+
+    override fun onDestroy() {
+
+        webView.destroy()
+
+        super.onDestroy()
+
+    }
+}
