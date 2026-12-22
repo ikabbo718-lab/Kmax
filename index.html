@@ -2,368 +2,486 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#090B10">
-    <meta name="description" content="KMAX - Your personal music universe.">
+<title>KMAX Music | Audius & Jamendo</title>
 
-    <title>KMAX — Music Universe</title>
+<style>
+:root {
+    --bg: #101014;
+    --surface: #1b1b23;
+    --surface-hover: #262632;
+    --primary: #cc00ff;
+    --secondary: #00e5ff;
+    --text: #ffffff;
+    --muted: #a5a5b5;
+    --border: #30303a;
+}
 
-    <link rel="manifest" href="./manifest.json">
+* {
+    box-sizing: border-box;
+}
 
-    <link rel="stylesheet" href="./css/main.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/responsive.css">
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+header {
+    height: 70px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+.main-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.sidebar {
+    width: 220px;
+    padding: 25px 15px;
+    background: #0b0b10;
+    border-right: 1px solid var(--border);
+}
+
+.sidebar h3 {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    margin: 0 10px 15px;
+}
+
+.nav-btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 8px;
+    text-align: left;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+    background: var(--surface-hover);
+    color: white;
+}
+
+.nav-btn.active {
+    border-left: 3px solid var(--primary);
+}
+
+.content-area {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+    min-width: 0;
+}
+
+.page-title {
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.search-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 18px;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: white;
+    outline: none;
+    font-size: 15px;
+}
+
+.search-bar input:focus {
+    border-color: var(--primary);
+}
+
+.search-submit {
+    border: none;
+    border-radius: 30px;
+    padding: 0 25px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(45deg, var(--primary), #6500ff);
+    cursor: pointer;
+}
+
+.search-submit:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--surface);
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: .2s;
+    min-width: 0;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    background: var(--surface-hover);
+}
+
+.card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #333;
+}
+
+.card h3 {
+    font-size: 14px;
+    margin: 12px 0 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status {
+    color: var(--muted);
+    text-align: center;
+    padding: 40px 10px;
+    grid-column: 1 / -1;
+}
+
+.player-bar {
+    min-height: 95px;
+    padding: 15px 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 25%;
+    min-width: 0;
+}
+
+.player-info img {
+    width: 52px;
+    height: 52px;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.track-details {
+    min-width: 0;
+}
+
+.track-details div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.track-title {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.track-artist {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.player-controls {
+    flex: 1;
+    min-width: 0;
+}
+
+.control-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 8px;
+}
+
+.control-buttons button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.control-buttons button:hover {
+    color: var(--secondary);
+}
+
+#playPauseBtn {
+    background: linear-gradient(45deg, var(--primary), #6500ff);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+}
+
+audio {
+    display: none;
+}
+
+.player-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.player-progress input {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.volume-control {
+    width: 100px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.volume-control input {
+    width: 65px;
+    accent-color: var(--primary);
+}
+
+@media (max-width: 700px) {
+    header {
+        height: 60px;
+        padding: 0 15px;
+    }
+
+    .main-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 10px;
+        display: flex;
+        gap: 8px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar h3 {
+        display: none;
+    }
+
+    .nav-btn {
+        width: auto;
+        flex: 1;
+        text-align: center;
+        padding: 12px 5px;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .content-area {
+        padding: 20px 15px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .player-bar {
+        padding: 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .player-info {
+        width: 100%;
+    }
+
+    .player-controls {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .volume-control {
+        display: none;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="app-container">
+<header>
+    <div class="logo">KMAX MUSIC</div>
+</header>
 
-    <!-- SIDEBAR -->
+<div class="main-container">
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar">
+        <h3>Music Sources</h3>
 
-        <div class="brand">
-            <span class="brand-icon">
-                <i class="fa-solid fa-wave-square"></i>
-            </span>
-            <span>KMAX</span>
-        </div>
+        <button class="nav-btn active"
+            data-source="audius">
+            🎵 Audius Tracks
+        </button>
 
-        <nav class="navigation">
-
-            <p class="nav-heading">MENU</p>
-
-            <a href="#home" class="nav-item active">
-                <i class="fa-solid fa-house"></i>
-                <span>Home</span>
-            </a>
-
-            <a href="#explore" class="nav-item">
-                <i class="fa-solid fa-compass"></i>
-                <span>Explore</span>
-            </a>
-
-            <a href="#search" class="nav-item">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <span>Search</span>
-            </a>
-
-            <p class="nav-heading">YOUR COLLECTION</p>
-
-            <a href="#library" class="nav-item">
-                <i class="fa-solid fa-music"></i>
-                <span>My Library</span>
-            </a>
-
-            <a href="#playlists" class="nav-item">
-                <i class="fa-solid fa-list"></i>
-                <span>Playlists</span>
-            </a>
-
-            <a href="#favorites" class="nav-item">
-                <i class="fa-solid fa-heart"></i>
-                <span>Favorites</span>
-            </a>
-
-            <a href="#downloads" class="nav-item">
-                <i class="fa-solid fa-download"></i>
-                <span>Downloads</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <a href="#settings" class="nav-item">
-                <i class="fa-solid fa-gear"></i>
-                <span>Settings</span>
-            </a>
-
-            <div class="version">KMAX v0.1.0</div>
-        </div>
-
+        <button class="nav-btn"
+            data-source="jamendo">
+            🎧 Jamendo Music
+        </button>
     </aside>
 
+    <main class="content-area">
 
-    <!-- MAIN CONTENT -->
+        <h2 class="page-title">Discover Music</h2>
 
-    <main class="main-content" id="home">
+        <p class="subtitle">
+            Explore and stream music from different platforms.
+        </p>
 
-        <header class="topbar">
+        <div class="search-bar">
 
-            <button class="icon-button menu-toggle" id="menu-toggle">
-                <i class="fa-solid fa-bars"></i>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search tracks or artists..."
+                autocomplete="off"
+            >
+
+            <button
+                class="search-submit"
+                id="searchButton"
+            >
+                Search
             </button>
 
-            <div class="breadcrumb">
-                <span>Music</span>
-                <i class="fa-solid fa-chevron-right"></i>
-                <strong>Discover</strong>
+        </div>
+
+        <div id="resultsGrid" class="grid">
+            <div class="status">
+                Search for your favourite music.
             </div>
-
-            <div class="topbar-actions">
-
-                <div class="connection-status" id="connection-status">
-                    <span class="status-dot"></span>
-                    <span id="connection-text">Checking...</span>
-                </div>
-
-                <button class="icon-button" aria-label="Notifications">
-                    <i class="fa-regular fa-bell"></i>
-                </button>
-
-                <button class="profile-button">
-                    <i class="fa-solid fa-user"></i>
-                </button>
-
-            </div>
-
-        </header>
-
-
-        <div class="content-wrapper">
-
-            <!-- WELCOME -->
-
-            <section class="welcome-section">
-
-                <div>
-                    <p class="eyebrow">YOUR PERSONAL MUSIC UNIVERSE</p>
-
-                    <h1>Feel every <span>frequency.</span></h1>
-
-                    <p class="welcome-description">
-                        Discover music. Build your world. Listen without limits.
-                    </p>
-                </div>
-
-                <div class="welcome-decoration">
-                    <i class="fa-solid fa-wave-square"></i>
-                </div>
-
-            </section>
-
-
-            <!-- SEARCH -->
-
-            <section class="search-section">
-
-                <div class="search-box">
-
-                    <i class="fa-solid fa-magnifying-glass"></i>
-
-                    <input
-                        type="search"
-                        id="music-search"
-                        placeholder="Search songs, artists, albums..."
-                    >
-
-                    <span class="search-shortcut">SEARCH</span>
-
-                </div>
-
-            </section>
-
-
-            <!-- QUICK ACCESS -->
-
-            <section class="section">
-
-                <div class="section-header">
-                    <div>
-                        <p class="eyebrow">YOUR MUSIC</p>
-                        <h2>Quick Access</h2>
-                    </div>
-                </div>
-
-                <div class="quick-grid">
-
-                    <a href="#library" class="quick-card">
-                        <div class="quick-icon purple">
-                            <i class="fa-solid fa-compact-disc"></i>
-                        </div>
-                        <div>
-                            <h3>My Library</h3>
-                            <p>Your collection</p>
-                        </div>
-                        <i class="fa-solid fa-chevron-right arrow"></i>
-                    </a>
-
-                    <a href="#favorites" class="quick-card">
-                        <div class="quick-icon pink">
-                            <i class="fa-solid fa-heart"></i>
-                        </div>
-                        <div>
-                            <h3>Favorites</h3>
-                            <p>Your favorite tracks</p>
-                        </div>
-                        <i class="fa-solid fa-chevron-right arrow"></i>
-                    </a>
-
-                    <a href="#downloads" class="quick-card">
-                        <div class="quick-icon cyan">
-                            <i class="fa-solid fa-download"></i>
-                        </div>
-                        <div>
-                            <h3>Downloads</h3>
-                            <p>Listen offline</p>
-                        </div>
-                        <i class="fa-solid fa-chevron-right arrow"></i>
-                    </a>
-
-                    <a href="#playlists" class="quick-card">
-                        <div class="quick-icon orange">
-                            <i class="fa-solid fa-list-music"></i>
-                        </div>
-                        <div>
-                            <h3>Playlists</h3>
-                            <p>Your music mixes</p>
-                        </div>
-                        <i class="fa-solid fa-chevron-right arrow"></i>
-                    </a>
-
-                </div>
-
-            </section>
-
-
-            <!-- RECENTLY PLAYED -->
-
-            <section class="section">
-
-                <div class="section-header">
-
-                    <div>
-                        <p class="eyebrow">YOUR HISTORY</p>
-                        <h2>Recently Played</h2>
-                    </div>
-
-                    <a href="#history" class="view-all">View all</a>
-
-                </div>
-
-                <div class="empty-state">
-
-                    <div class="empty-icon">
-                        <i class="fa-solid fa-headphones"></i>
-                    </div>
-
-                    <h3>Your music journey starts here.</h3>
-
-                    <p>
-                        Play something and your recently played tracks
-                        will appear here.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- RECOMMENDED -->
-
-            <section class="section">
-
-                <div class="section-header">
-
-                    <div>
-                        <p class="eyebrow">DISCOVER SOMETHING NEW</p>
-                        <h2>Explore Music</h2>
-                    </div>
-
-                </div>
-
-                <div class="explore-banner">
-
-                    <div>
-                        <span class="banner-label">KMAX DISCOVERY</span>
-
-                        <h2>A universe of sound.</h2>
-
-                        <p>
-                            Your next favorite track is waiting to be discovered.
-                        </p>
-                    </div>
-
-                    <div class="banner-visual">
-                        <i class="fa-solid fa-compact-disc"></i>
-                    </div>
-
-                </div>
-
-            </section>
-
         </div>
 
     </main>
-
 </div>
 
+<footer class="player-bar">
 
-<!-- MUSIC PLAYER -->
+    <div class="player-info">
 
-<footer class="music-player">
-
-    <div class="track-information">
-
-        <div class="track-cover">
-            <i class="fa-solid fa-music"></i>
-        </div>
+        <img
+            id="currentCover"
+            src="https://placehold.co/100x100/222/fff?text=Music"
+            alt="Album cover"
+        >
 
         <div class="track-details">
-            <h4 id="current-track">Nothing playing</h4>
-            <p id="current-artist">Choose your music</p>
+
+            <div class="track-title" id="currentTitle">
+                Select a track
+            </div>
+
+            <div class="track-artist" id="currentArtist">
+                No artist
+            </div>
+
         </div>
-
-        <button class="player-icon" id="favorite-button" aria-label="Favorite">
-            <i class="fa-regular fa-heart"></i>
-        </button>
-
     </div>
 
+    <div class="player-controls">
 
-    <div class="player-center">
+        <div class="control-buttons">
 
-        <div class="player-controls">
-
-            <button class="player-icon" id="shuffle-button" aria-label="Shuffle">
-                <i class="fa-solid fa-shuffle"></i>
+            <button id="previousBtn" aria-label="Previous track">
+                ⏮
             </button>
 
-            <button class="player-icon" id="previous-button" aria-label="Previous">
-                <i class="fa-solid fa-backward-step"></i>
+            <button id="playPauseBtn" aria-label="Play or pause">
+                ▶
             </button>
 
-            <button class="play-button" id="play-button" aria-label="Play">
-                <i class="fa-solid fa-play"></i>
-            </button>
-
-            <button class="player-icon" id="next-button" aria-label="Next">
-                <i class="fa-solid fa-forward-step"></i>
-            </button>
-
-            <button class="player-icon" id="repeat-button" aria-label="Repeat">
-                <i class="fa-solid fa-repeat"></i>
+            <button id="nextBtn" aria-label="Next track">
+                ⏭
             </button>
 
         </div>
 
-        <div class="progress-container">
+        <div class="player-progress">
 
-            <span id="current-time">0:00</span>
+            <span id="currentTime">0:00</span>
 
-            <div class="progress-track" id="progress-track">
-                <div class="progress-fill" id="progress-fill"></div>
-            </div>
+            <input
+                type="range"
+                id="progressBar"
+                min="0"
+                max="100"
+                value="0"
+            >
 
             <span id="duration">0:00</span>
 
@@ -371,52 +489,515 @@
 
     </div>
 
-
-    <div class="player-extra">
-
-        <button class="player-icon" aria-label="Queue">
-            <i class="fa-solid fa-list"></i>
-        </button>
-
-        <i class="fa-solid fa-volume-high"></i>
-
+    <div class="volume-control">
+        🔊
         <input
             type="range"
+            id="volumeControl"
             min="0"
-            max="100"
-            value="70"
-            id="volume-control"
-            aria-label="Volume"
+            max="1"
+            step="0.01"
+            value="0.8"
         >
-
     </div>
 
 </footer>
 
+<audio id="audioPlayer" preload="metadata"></audio>
 
-<script src="./js/router.js"></script>
-<script src="./js/player.js"></script>
-<script src="./js/app.js"></script>
-<script src="./js/router.js"></script>
-<script src="./js/player.js"></script>
-<script src="./js/library.js"></script>
-<script src="./js/app.js"></script>
-<script src="./js/router.js"></script>
-<script src="./js/player.js"></script>
-<script src="./js/library.js"></script>
-<script src="./js/import.js"></script>
-<script src="./js/app.js"></script>
-<script src="./js/router.js"></script>
-<script src="./js/player.js"></script>
-<script src="./js/library.js"></script>
-<script src="./js/import.js"></script>
-<script src="./js/app.js"></script>
-<script src="./js/router.js"></script>
-<script src="./js/player.js"></script>
-<script src="./js/library.js"></script>
-<script src="./js/import.js"></script>
-<script src="./js/search.js"></script>
-<script src="./js/app.js"></script>
-    
+<script>
+
+// =====================================
+// CONFIGURATION
+// =====================================
+
+// Audius public API base URL.
+const AUDIUS_API = "https://api.audius.co";
+
+// Jamendo API client ID.
+// Replace this with your own registered Jamendo client ID.
+const JAMENDO_CLIENT_ID = "YOUR_JAMENDO_CLIENT_ID";
+
+let currentSource = "audius";
+let tracks = [];
+let currentIndex = -1;
+let isLoading = false;
+
+const audioPlayer = document.getElementById("audioPlayer");
+const resultsGrid = document.getElementById("resultsGrid");
+const searchInput = document.getElementById("searchInput");
+const searchButton = document.getElementById("searchButton");
+
+const currentCover = document.getElementById("currentCover");
+const currentTitle = document.getElementById("currentTitle");
+const currentArtist = document.getElementById("currentArtist");
+
+const playPauseBtn = document.getElementById("playPauseBtn");
+const progressBar = document.getElementById("progressBar");
+
+
+// =====================================
+// SOURCE SWITCHING
+// =====================================
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".nav-btn")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        currentSource = button.dataset.source;
+
+        tracks = [];
+        currentIndex = -1;
+
+        audioPlayer.pause();
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
+
+        currentTitle.textContent = "Select a track";
+        currentArtist.textContent = "No artist";
+        currentCover.src = "https://placehold.co/100x100/222/fff?text=Music";
+        playPauseBtn.textContent = "▶";
+
+        resultsGrid.innerHTML = `
+            <div class="status">
+                Search for music on ${currentSource}.
+            </div>
+        `;
+
+    });
+
+});
+
+
+// =====================================
+// SEARCH
+// =====================================
+
+searchButton.addEventListener("click", performSearch);
+
+searchInput.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+        performSearch();
+    }
+
+});
+
+async function performSearch() {
+
+    const query = searchInput.value.trim();
+
+    if (!query || isLoading) return;
+
+    isLoading = true;
+    searchButton.disabled = true;
+    searchButton.textContent = "Searching...";
+
+    resultsGrid.innerHTML = `
+        <div class="status">Searching for music...</div>
+    `;
+
+    try {
+
+        let results = [];
+
+        if (currentSource === "audius") {
+            results = await searchAudius(query);
+        } else {
+            results = await searchJamendo(query);
+        }
+
+        tracks = results;
+        currentIndex = -1;
+
+        displayTracks(results);
+
+    } catch (error) {
+
+        console.error("Search error:", error);
+
+        resultsGrid.innerHTML = `
+            <div class="status">
+                Unable to load music. Please check your connection
+                and API configuration, then try again.
+            </div>
+        `;
+
+    } finally {
+
+        isLoading = false;
+        searchButton.disabled = false;
+        searchButton.textContent = "Search";
+
+    }
+
+}
+
+
+// =====================================
+// AUDIUS API
+// =====================================
+
+async function searchAudius(query) {
+
+    const endpoint =
+        `${AUDIUS_API}/v1/tracks/search` +
+        `?query=${encodeURIComponent(query)}` +
+        `&limit=30` +
+        `&app_name=KMAXMusic`;
+
+    const response = await fetch(endpoint);
+
+    if (!response.ok) {
+        throw new Error("Audius API error");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.data)) {
+        return [];
+    }
+
+    return data.data.map(track => ({
+
+        id: track.id,
+
+        title: track.title || "Unknown Track",
+
+        artist: track.user?.name || "Unknown Artist",
+
+        cover:
+            track.artwork?.["480x480"] ||
+            track.artwork?.["150x150"] ||
+            "https://placehold.co/300x300/222/fff?text=Music",
+
+        source: "audius",
+
+        streamUrl:
+            `${AUDIUS_API}/v1/tracks/${encodeURIComponent(track.id)}/stream` +
+            `?app_name=KMAXMusic`
+
+    }));
+
+}
+
+
+// =====================================
+// JAMENDO API
+// =====================================
+
+async function searchJamendo(query) {
+
+    if (
+        !JAMENDO_CLIENT_ID ||
+        JAMENDO_CLIENT_ID === "YOUR_JAMENDO_CLIENT_ID"
+    ) {
+        throw new Error("Jamendo client ID is not configured.");
+    }
+
+    const endpoint =
+        "https://api.jamendo.com/v3.0/tracks/" +
+        `?client_id=${encodeURIComponent(JAMENDO_CLIENT_ID)}` +
+        "&format=json" +
+        "&limit=30" +
+        "&audioformat=mp32" +
+        "&include=musicinfo" +
+        `&search=${encodeURIComponent(query)}`;
+
+    const response = await fetch(endpoint);
+
+    if (!response.ok) {
+        throw new Error("Jamendo API error");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.results)) {
+        return [];
+    }
+
+    return data.results.map(track => ({
+
+        id: track.id,
+
+        title: track.name || "Unknown Track",
+
+        artist: track.artist_name || "Unknown Artist",
+
+        cover:
+            track.album_image ||
+            "https://placehold.co/300x300/222/fff?text=Music",
+
+        source: "jamendo",
+
+        streamUrl: track.audio
+
+    }));
+
+}
+
+
+// =====================================
+// DISPLAY TRACKS
+// =====================================
+
+function displayTracks(results) {
+
+    resultsGrid.innerHTML = "";
+
+    if (!results.length) {
+
+        resultsGrid.innerHTML = `
+            <div class="status">
+                No tracks found. Try another search.
+            </div>
+        `;
+
+        return;
+    }
+
+    results.forEach((track, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        const image = document.createElement("img");
+        image.src = track.cover;
+        image.alt = "Album artwork";
+        image.loading = "lazy";
+
+        image.onerror = () => {
+            image.src = "https://placehold.co/300x300/222/fff?text=Music";
+        };
+
+        const title = document.createElement("h3");
+        title.textContent = track.title;
+
+        const artist = document.createElement("p");
+        artist.textContent = track.artist;
+
+        card.append(image, title, artist);
+
+        card.addEventListener("click", () => {
+            playTrack(index);
+        });
+
+        resultsGrid.appendChild(card);
+
+    });
+
+}
+
+
+// =====================================
+// PLAY TRACK
+// =====================================
+
+async function playTrack(index) {
+
+    const track = tracks[index];
+
+    if (!track) return;
+
+    currentIndex = index;
+
+    currentTitle.textContent = track.title;
+    currentArtist.textContent = track.artist;
+    currentCover.src = track.cover;
+
+    audioPlayer.src = track.streamUrl;
+
+    try {
+
+        await audioPlayer.play();
+
+        playPauseBtn.textContent = "Ⅱ";
+
+    } catch (error) {
+
+        console.error("Playback error:", error);
+
+        playPauseBtn.textContent = "▶";
+
+        alert(
+            "Unable to play this track. The stream may be unavailable."
+        );
+
+    }
+
+}
+
+
+// =====================================
+// PLAY / PAUSE
+// =====================================
+
+playPauseBtn.addEventListener("click", async () => {
+
+    if (!audioPlayer.src) {
+
+        if (tracks.length > 0) {
+            playTrack(0);
+        }
+
+        return;
+    }
+
+    if (audioPlayer.paused) {
+
+        try {
+
+            await audioPlayer.play();
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    } else {
+
+        audioPlayer.pause();
+
+    }
+
+});
+
+audioPlayer.addEventListener("play", () => {
+    playPauseBtn.textContent = "Ⅱ";
+});
+
+audioPlayer.addEventListener("pause", () => {
+    playPauseBtn.textContent = "▶";
+});
+
+
+// =====================================
+// NEXT / PREVIOUS
+// =====================================
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+
+    if (!tracks.length) return;
+
+    const nextIndex = (currentIndex + 1) % tracks.length;
+
+    playTrack(nextIndex);
+
+});
+
+document.getElementById("previousBtn").addEventListener("click", () => {
+
+    if (!tracks.length) return;
+
+    const previousIndex =
+        (currentIndex - 1 + tracks.length) % tracks.length;
+
+    playTrack(previousIndex);
+
+});
+
+audioPlayer.addEventListener("ended", () => {
+
+    if (tracks.length) {
+
+        const nextIndex = (currentIndex + 1) % tracks.length;
+
+        playTrack(nextIndex);
+
+    }
+
+});
+
+
+// =====================================
+// PROGRESS BAR
+// =====================================
+
+audioPlayer.addEventListener("timeupdate", () => {
+
+    if (!Number.isFinite(audioPlayer.duration)) return;
+
+    const progress =
+        (audioPlayer.currentTime / audioPlayer.duration) * 100;
+
+    progressBar.value = progress || 0;
+
+    document.getElementById("currentTime").textContent =
+        formatTime(audioPlayer.currentTime);
+
+    document.getElementById("duration").textContent =
+        formatTime(audioPlayer.duration);
+
+});
+
+progressBar.addEventListener("input", () => {
+
+    if (Number.isFinite(audioPlayer.duration)) {
+
+        audioPlayer.currentTime =
+            (progressBar.value / 100) * audioPlayer.duration;
+
+    }
+
+});
+
+
+// =====================================
+// VOLUME CONTROL
+// =====================================
+
+document.getElementById("volumeControl")
+    .addEventListener("input", event => {
+
+        audioPlayer.volume = Number(event.target.value);
+
+    });
+
+audioPlayer.volume = 0.8;
+
+
+// =====================================
+// TIME FORMAT
+// =====================================
+
+function formatTime(seconds) {
+
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const minutes = Math.floor(seconds / 60);
+
+    const remainingSeconds =
+        Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+
+}
+
+
+// =====================================
+// AUDIO ERROR HANDLING
+// =====================================
+
+audioPlayer.addEventListener("error", () => {
+
+    if (currentIndex !== -1) {
+
+        console.error("Audio source could not be loaded.");
+
+        playPauseBtn.textContent = "▶";
+
+    }
+
+});
+
+</script>
+
 </body>
 </html>
